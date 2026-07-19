@@ -1,0 +1,12 @@
+**/node_modules/
+**/dist/
+**/.vitepress/cache/
+**/*.log
+**/coverage/
+**/.env.keys
+**/.env.example
+
+packages/backend/prisma/generated/
+
+# 测试与 CI 产物
+dogfood-output/

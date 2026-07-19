@@ -1,0 +1,14 @@
+.gitnexus
+**/node_modules/
+**/dist/
+**/coverage/
+**/*.log
+**/__pycache__/
+**/*.py[cod]
+**/.obsidian/
+**/.env.keys
+**/.env.*.local
+!**/.env.example.local
+
+# Rust workspace artifacts
+/target/

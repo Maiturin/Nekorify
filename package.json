@@ -1,0 +1,55 @@
+{
+  "name": "nekorify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0",
+  "author": "Maiturin",
+  "description": "Nekorify 开发工作区 (Vue 3 + NestJS + Tauri)",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev:backend": "pnpm --filter @nekorify/backend start:local",
+    "dev:frontend": "pnpm --filter @nekorify/frontend dev:web",
+    "dev:web": "pnpm --filter @nekorify/frontend dev:web",
+    "dev:native": "pnpm --filter @nekorify/native dev",
+    "build": "pnpm --filter @nekorify/backend build && pnpm --filter @nekorify/frontend build",
+    "build:native": "pnpm --filter @nekorify/native build",
+    "test": "pnpm --filter @nekorify/backend test",
+    "db:migrate": "pnpm --filter @nekorify/backend db:migrate",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "lint:staged": "lint-staged",
+    "prepare": "husky"
+  },
+  "packageManager": "pnpm@11.15.0",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@typescript-eslint/eslint-plugin": "^8.64.0",
+    "@typescript-eslint/parser": "^8.64.0",
+    "eslint": "^10.7.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-vue": "^10.9.1",
+    "globals": "^17.6.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.9.5",
+    "vue-eslint-parser": "^10.4.0"
+  },
+  "lint-staged": {
+    "packages/backend/**/*.{js,ts}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "packages/frontend/**/*.{js,ts,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "**/*.{json,yaml,yml,css,scss,html}": [
+      "prettier --write"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+**/*.md
+**/pnpm-lock.yaml
+
+**/node-modules
+
+packages/backend/prisma/generated/
+
+packages/frontend/test-results/
+packages/frontend/test/.auth/
+
+packages/native/target/**
+packages/native/gen

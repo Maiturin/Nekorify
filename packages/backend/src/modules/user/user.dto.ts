@@ -1,0 +1,46 @@
+import { createZodDto } from 'nestjs-zod';
+import { z } from 'zod';
+import { UserProfileSex } from '@root/prisma/generated/enums.js';
+import { v7 as uuidv7 } from 'uuid';
+
+export const UpdateUserProfileDtoSchema = z
+    .object({
+        nickname: z.string().min(2).max(30).nullish().meta({ title: '昵称', example: '技术宅' }),
+        avatarId: z
+            .uuid({ version: 'v7' })
+            .nullish()
+            .meta({ title: '头像文件 ID', example: uuidv7() }),
+        bio: z.string().max(200).nullish().meta({ title: '个人简介', example: '热爱技术的开发者' }),
+        sex: z.enum(UserProfileSex).nullish().meta({ title: '性别', example: 'MALE' }),
+        sexVisible: z.boolean().optional().meta({ title: '性别公开', example: true }),
+        birthday: z.iso
+            .date()
+            .nullish()
+            .transform((str) => {
+                if (!str) return str;
+                return new Date(str);
+            })
+            .meta({ title: '生日', example: '2005-11-10' }),
+    })
+    .meta({ description: '更新用户档案的请求 Dto' });
+
+export class UpdateUserProfileDto extends createZodDto(UpdateUserProfileDtoSchema) {}
+
+export const UpdateUserProfileResSchema = z.object({});
+
+// ─── 头像上传预签名 URL ────────────────────────────────────────────────────────
+
+export const PresignAvatarUploadDtoSchema = z
+    .object({
+        contentType: z.string().min(1).meta({ title: '文件 MIME 类型', example: 'image/jpeg' }),
+        fileSize: z
+            .number({ message: '文件大小必须是数字' })
+            .int({ message: '文件大小必须是整数' })
+            .positive({ message: '文件大小必须是正整数' })
+            .max(5 * 1024 * 1024, { message: '头像文件大小不能超过 5MB' })
+            .meta({ title: '文件大小（字节）', example: 204800 }),
+        filename: z.string().optional().meta({ title: '原始文件名', example: 'avatar.jpg' }),
+    })
+    .meta({ description: '获取头像上传预签名 URL 的请求 Dto' });
+
+export class PresignAvatarUploadDto extends createZodDto(PresignAvatarUploadDtoSchema) {}

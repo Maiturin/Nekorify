@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.vitepress/cache
+**/*.log
+**/coverage
+**/.env.keys
+**/.env.example
+
+prisma/generated/

@@ -1,0 +1,111 @@
+import { AuthController } from '@/modules/auth/auth.controller.js';
+import { AuthService } from '@/modules/auth/services/auth.service.js';
+
+import { REFRESH_TOKEN_COOKIE } from '@/constants/index.js';
+
+import { AlsService } from '@/infra/index.js';
+
+const mockAuthService = {
+    register: vi.fn(),
+    login: vi.fn(),
+    rotateRefreshToken: vi.fn(),
+};
+
+const mockAlsService = {
+    get: vi.fn(),
+};
+
+describe('AuthController（单元测试）', () => {
+    let controller: AuthController;
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        controller = new AuthController(
+            mockAuthService as unknown as AuthService,
+            mockAlsService as unknown as AlsService
+        );
+    });
+
+    it('注册应设置刷新 Cookie 并返回认证响应', async () => {
+        const response: any = { setCookie: vi.fn() };
+        mockAuthService.register.mockResolvedValue({
+            accessToken: 'at-register',
+            refreshToken: 'rt-register',
+            user: {
+                id: 'u1',
+                username: 'john',
+                email: 'john@example.com',
+            },
+        });
+
+        const result = await controller.register(
+            {
+                username: 'john',
+                email: 'john@example.com',
+                password: 'P@ssw0rd!',
+            } as any,
+            response
+        );
+
+        expect(response.setCookie).toHaveBeenCalledWith(
+            REFRESH_TOKEN_COOKIE.NAME,
+            'rt-register',
+            expect.objectContaining({ httpOnly: true })
+        );
+        expect(result.accessToken).toBe('at-register');
+        expect(result.user.username).toBe('john');
+    });
+
+    it('登录应设置刷新 Cookie 并返回认证响应', async () => {
+        const response: any = { setCookie: vi.fn() };
+        mockAuthService.login.mockResolvedValue({
+            accessToken: 'at-login',
+            refreshToken: 'rt-login',
+            user: {
+                id: 'u2',
+                username: 'alice',
+                email: 'alice@example.com',
+            },
+        });
+
+        const result = await controller.login(
+            {
+                account: 'alice@example.com',
+                password: 'P@ssw0rd!',
+            } as any,
+            response
+        );
+
+        expect(response.setCookie).toHaveBeenCalledTimes(1);
+        expect(result.accessToken).toBe('at-login');
+        expect(result.user.email).toBe('alice@example.com');
+    });
+
+    // Cookie 缺失时的验证由 CookieValidationPipe 负责，不在 controller 层测试
+
+    it('刷新令牌接口应轮换令牌并设置 Cookie', async () => {
+        const response: any = { setCookie: vi.fn() };
+        mockAuthService.rotateRefreshToken.mockResolvedValue({
+            accessToken: 'at-new',
+            refreshToken: 'rt-new',
+        });
+
+        // 单元测试中装饰器被绕过，直接传入 @Cookie('refresh_token') 提取后的字符串
+        const result = await controller.refreshToken('rt-old', response);
+
+        expect(mockAuthService.rotateRefreshToken).toHaveBeenCalledWith('rt-old');
+        expect(response.setCookie).toHaveBeenCalledTimes(1);
+        expect(result.accessToken).toBe('at-new');
+    });
+
+    it('退出登录应清除 Cookie', async () => {
+        const response: any = { clearCookie: vi.fn() };
+
+        const result = await controller.logout(response);
+
+        expect(response.clearCookie).toHaveBeenCalledWith(REFRESH_TOKEN_COOKIE.NAME, {
+            path: REFRESH_TOKEN_COOKIE.PATH,
+        });
+        expect(result).toBe('ok');
+    });
+});

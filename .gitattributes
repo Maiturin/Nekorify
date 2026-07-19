@@ -3,3 +3,6 @@
 # 设置 Git 根据文件内容自动决定是否进行相应的行尾处理
 # 设置 Git 将换行符自动转换为 LF
 * text=auto eol=lf
+
+# 第三方 DOCX 技能保留上游空白，避免同步时产生无意义改动。
+/.agents/skills/docx/** -whitespace

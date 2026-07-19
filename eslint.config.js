@@ -8,6 +8,9 @@ import globals from 'globals';
 
 // 各工作区共享的基础规则
 const commonRules = {
+    // 由 TypeScript 规则处理重声明，可正确识别函数重载。
+    'no-redeclare': 'off',
+    '@typescript-eslint/no-redeclare': 'error',
     'prefer-const': 'error',
     'no-var': 'error',
     eqeqeq: ['error', 'always'],
